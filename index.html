@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>신창 텃밭일지</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+
+/* VOICE: 학교 텃밭 교실 — 밝고 다정하지만 기록은 또렷하게
+   IDEA: 교실 벽에 걸린 '텃밭 달력' 포스터 + 스프링 관찰 노트
+   PICTURE: 6개 학급 텃밭 구획 — 이번 달 일지 수만큼 새싹이 자람
+   COLOUR and TYPE: 흙갈색 주조, 하늘색 보조, 당근 주황 강조 / Jua 제목 + Gowun Dodum 본문
+   LAYOUT: 상단 탭, 홈=텃밭 그림+이달 할 일+순위, 모바일 한 줄 쌓기 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f1e7,#1c1510);--card:light-dark(#fffdf8,#2a2019);--ink:light-dark(#2e2117,#f3e9dc);--mute:light-dark(#7a6655,#bba893);
+--soil:light-dark(#5a3a22,#3b2716);--soil2:light-dark(#7b5233,#5a3c25);--sky:light-dark(#cfe9f6,#1d3442);--sky2:light-dark(#a9d6ee,#244459);
+--leaf:light-dark(#4f9a3c,#7cc466);--leaf2:light-dark(#2f6e2a,#a4dc8c);--acc:light-dark(#ee7d1f,#ff9a45);--line:light-dark(#e6dccb,#3d3026);--warn:light-dark(#c4402f,#ff7b6a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.tab,.btn,.badge,.num{font-family:"Jua","Gowun Dodum",sans-serif;font-weight:400}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:26px;line-height:1.15;margin:0 0 12px}
+h3{font-size:19px;margin:0 0 6px}
+.top{background:var(--sky);padding:18px max(4vw,14px) 0}
+.top .row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;max-width:1180px;margin:0 auto}
+.top p{margin:4px 0 0;color:var(--mute)}
+nav{display:flex;gap:6px;overflow-x:auto;max-width:1180px;margin:14px auto 0;scrollbar-width:none}
+.tab{flex:none;padding:10px 16px 8px;border-radius:14px 14px 0 0;background:var(--sky2);color:var(--ink);text-decoration:none;font-size:18px;min-height:44px}
+.tab[aria-current=page]{background:var(--soil);color:#fff4e4}
+main{background:var(--soil);padding:14px max(4vw,10px) 40px;min-height:70vh}
+.wrap{max-width:1180px;margin:0 auto;display:grid;gap:14px}
+.card{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.card>h2:first-child{display:flex;align-items:center;gap:8px}
+.g2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.hero svg{width:100%;height:auto;display:block}
+.hero{padding:10px}
+.mute{color:var(--mute)}.small{font-size:14px}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--acc);color:#fff;font-size:15px;white-space:nowrap}
+.badge.l{background:var(--leaf)}.badge.s{background:var(--soil2)}.badge.o{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:15px;min-height:40px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.btn{border:0;border-radius:12px;background:var(--acc);color:#fff;padding:10px 18px;font-size:18px;min-height:44px;cursor:pointer}
+.btn.sec{background:var(--soil2)}.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:block;font-size:15px;color:var(--mute);margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+textarea{min-height:120px;resize:vertical}
+.todo{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.todo li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:var(--bg);border-radius:12px}
+.todo b{font-family:Jua;font-weight:400;color:var(--acc);white-space:nowrap}
+.rank{display:grid;gap:8px}
+.rk{display:grid;grid-template-columns:2em minmax(0,1fr) 3.2em;align-items:center;gap:8px}
+.rk .num{font-size:22px;color:var(--acc);text-align:center}
+.bar{height:12px;background:var(--bg);border-radius:6px;overflow:hidden;margin-top:3px}.bar i{display:block;height:100%;background:var(--leaf);border-radius:6px}
+.rk .v{text-align:right;font-family:Jua;font-size:19px}
+.feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.entry{background:var(--card);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.entry .ph{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:2px;background:var(--line)}
+.entry .ph img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;cursor:zoom-in}
+.entry .bd{padding:12px 14px 14px;display:grid;gap:6px}
+.entry .hd{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.entry p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.del{margin-left:auto;background:none;border:0;color:var(--mute);font:inherit;font-size:14px;cursor:pointer;min-height:32px}
+.empty{padding:28px;text-align:center;color:var(--mute);background:var(--card);border-radius:18px}
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.step{background:var(--bg);border-radius:14px;padding:14px}
+.step .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--soil);color:#fff;font-family:Jua;margin-right:6px}
+.step ul{margin:6px 0 0;padding-left:18px}
+.cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.mo{background:var(--bg);border-radius:12px;padding:10px;border-top:6px solid var(--c)}
+.mo.now{outline:3px solid var(--acc)}
+.mo b{font-family:Jua;font-weight:400;font-size:20px}
+.mo small{display:block;color:var(--warn)}
+table{border-collapse:collapse;width:100%}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-family:Jua;font-weight:400;color:var(--mute)}
+td.r,th.r{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+.rubric{display:grid;gap:10px}
+.rb{background:var(--bg);border-radius:14px;padding:12px}
+.rb .ln{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr);gap:8px;align-items:center;margin-top:6px}
+.pts{display:flex;gap:4px}
+.pts button{flex:1;min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-family:Jua;font-size:17px;cursor:pointer}
+.pts button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.note{padding:10px 14px;border-radius:12px;background:light-dark(#fff3dc,#3a2a14);font-size:15px}
+.trophy{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,var(--acc),light-dark(#f6b24a,#c9722a));color:#fff;border-radius:18px;padding:16px 18px}
+.trophy .big{font-family:Jua;font-size:clamp(26px,5vw,38px);line-height:1.1}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;place-items:center;z-index:20;padding:16px}
+.ov.on{display:grid}.ov img{max-width:100%;max-height:90vh;border-radius:10px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--soil);color:#fff;padding:10px 18px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
+.toast.on{opacity:1}
+.prev{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.prev img{width:72px;height:72px;object-fit:cover;border-radius:8px}
+.plot{cursor:pointer}.plot:hover .soilt{filter:brightness(1.1)}
+@media(max-width:820px){.g2,.g3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.sub{display:none}table{font-size:14px}.card{padding:14px}h2{font-size:23px}}
+@media(prefers-reduced-motion:no-preference){.sprout{transform-box:fill-box;transform-origin:50% 100%;animation:grow .7s ease-out both}@keyframes grow{from{transform:scaleY(0)}}}
+
+.top .act{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.top .act .btn{font-size:16px;padding:8px 14px}
+.dlg{position:fixed;inset:0;background:rgba(30,20,10,.55);display:none;place-items:center;z-index:25;padding:16px}
+.dlg.on{display:grid}
+.dlg .card{width:min(420px,100%)}
+.code{font-family:Jua;letter-spacing:.12em;text-transform:uppercase;font-size:22px;text-align:center}
+.codes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.codes div{background:var(--bg);border-radius:10px;padding:8px 10px}
+.codes b{font-family:Jua;font-weight:400;letter-spacing:.08em;display:block}
+#print{display:none}
+@media print{
+  body>*:not(#print){display:none!important}
+  #print{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+  #print .slip{border:1px dashed #999;padding:10px 8px;text-align:center;font-family:"Gowun Dodum",sans-serif;break-inside:avoid;color:#000}
+  #print .slip b{display:block;font-family:Jua;font-weight:400;font-size:24px;letter-spacing:.15em;margin:4px 0}
+  #print .slip small{font-size:9px;word-break:break-all;color:#444}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="row">
+    <div><h1>신창 텃밭일지</h1><p>함께 성장하는 건강한 텃밭 · 6개 학급 기록장</p></div>
+    <div class="act"><span class="badge s" id="who">둘러보는 중</span><button class="btn sec" id="codeBtn">코드 입력</button></div>
+  </div>
+  <nav id="nav">
+    <a class="tab" href="#home">우리 텃밭</a>
+    <a class="tab" href="#journal">텃밭일지</a>
+    <a class="tab" href="#write">일지 쓰기</a>
+    <a class="tab" href="#award">이달의 텃밭</a>
+    <a class="tab" href="#guide">가꾸기 요령</a>
+    <a class="tab" href="#admin" id="adminTab" hidden>관리</a>
+  </nav>
+</header>
+<main><div class="wrap" id="view"></div></main>
+<div class="ov" id="ov"><img id="ovImg" alt="확대 사진"></div>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><form class="card" id="dlgF">
+  <h2 id="dlgT">코드 입력</h2>
+  <p class="small mute" style="margin-top:0">학급 코드를 넣으면 일지를 쓸 수 있고, 심사위원·관리자 코드는 각자의 화면이 열려요. 투표 코드는 ‘이달의 텃밭’ 탭에서 넣어 주세요.</p>
+  <input id="dlgIn" class="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="코드">
+  <p class="small" id="dlgMsg" style="min-height:1.4em;color:var(--warn)"></p>
+  <p style="margin:0;display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn ghost" id="dlgX">닫기</button><button class="btn" id="dlgOk">확인</button></p>
+</form></div>
+<div id="print"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+/* ▼▼ 배포한 Apps Script 웹 앱 주소를 여기에 붙여넣으세요 ▼▼ */
+const API="여기에_웹앱_URL";
+/* ▲▲ ------------------------------------------------ ▲▲ */
+
+const CLASSES=[["1-매","1학년 매반"],["1-난","1학년 난반"],["2-매","2학년 매반"],["2-난","2학년 난반"],["3-매","3학년 매반"],["3-난","3학년 난반"]];
+const CN=Object.fromEntries(CLASSES);
+const ACTS=["땅 정리","거름주기","씨뿌리기","모종심기","솎아주기","물주기","곁순따기","지주 세우기","잡초 관리","웃거름","병충해 예방","보온하기","수확","관찰"];
+const WEATHER=["맑음","구름","흐림","비","눈","바람"];
+const CRIT=[["g","생육 상태","작물이 건강하고 고르게 자라는가"],["c","관리 실천","물주기·잡초·지주·병충해 관리를 꾸준히 했는가"],["j","일지 기록","관찰이 구체적이고 사진·기록이 충실한가"],["t","협동·창의","역할 분담, 팻말·꾸미기 등 학급의 개성"]];
+const MONTHS={1:{s:"겨울",c:"#6aa9d8",w:"냉해",t:["보온하기 — 비닐·부직포 덮개 점검","내년 텃밭 계획과 작물 정하기"]},2:{s:"겨울",c:"#6aa9d8",w:"냉해",t:["보온하기","봄 농사 준비 — 농기구 손질"]},3:{s:"봄",c:"#f2a7b5",w:"",t:["땅 정리하기 — 돌·잡초 고르기","거름주기 — 흙과 퇴비 섞기","감자 심기(3월 중순)"]},4:{s:"봄",c:"#f2a7b5",w:"냉해",t:["씨뿌리기","모종심기 — 얕게, 흙이 위로 오도록"]},5:{s:"봄",c:"#f2a7b5",w:"",t:["솎아주기","물주기","곁순따기(고추·가지·토마토)","지주 세우기","고구마 줄기 심기(5월 중순)"]},6:{s:"여름",c:"#8cc97a",w:"건조",t:["잡초 관리 — 주 2~3번","병충해 관리","웃거름 주기","물주기 — 오전·오후 2회","감자 수확(6월 말~7월 초)"]},7:{s:"여름",c:"#8cc97a",w:"고온",t:["잡초·병충해 관리","물주기 — 오전·오후 2회","오이·토마토·고추 수확"]},8:{s:"여름",c:"#8cc97a",w:"고온",t:["텃밭 정리","가을 작물 씨뿌리기"]},9:{s:"가을",c:"#f0b65b",w:"",t:["모종심기(배추 등)","물주기 — 하루 1회","배추·상추·무·당근 파종"]},10:{s:"가을",c:"#f0b65b",w:"건조",t:["솎아주기","물주기","잡초 관리","웃거름 주기","고구마 수확"]},11:{s:"가을",c:"#f0b65b",w:"",t:["가을·겨울 작물 수확","완두콩·시금치·겨울초 심기(봄 수확)"]},12:{s:"겨울",c:"#6aa9d8",w:"냉해",t:["보온하기 — 덮개로 겨울 작물 보호","물주기 — 주 1회","한 해 텃밭일지 돌아보기"]}};
+const TERMS=[["입춘","2.4","봄의 시작"],["우수","2.19","봄비가 내림"],["경칩","3.6","개구리가 잠에서 깸"],["춘분","3.21","낮이 길어지기 시작"],["청명","4.5","봄 농사 준비"],["곡우","4.20","농사비 내림"],["입하","5.6","여름의 시작"],["소만","5.21","본격적 농사 시작"],["망종","6.6","씨뿌리기"],["하지","6.21","낮이 가장 긴 날"],["소서","7.7","더위의 시작"],["대서","7.23","더위가 심함"],["입추","8.8","가을의 시작"],["처서","8.23","더위가 물러가기 시작"],["백로","9.8","이슬이 생김"],["추분","9.23","밤이 길어지기 시작"],["한로","10.8","찬이슬이 맺힘"],["상강","10.24","서리가 시작"],["입동","11.8","겨울의 시작"],["소설","11.22","얼음이 얼기 시작"],["대설","12.7","큰 눈이 옴"],["동지","12.22","밤이 가장 긴 날"],["소한","1.6","가장 추움"],["대한","1.20","큰 추위"]];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const curYM=()=>S.now||today().slice(0,7);
+const ymLabel=ym=>`${ym.slice(0,4)}년 ${+ym.slice(5)}월`;
+const prevYM=ym=>{let y=+ym.slice(0,4),m=+ym.slice(5)-1;if(!m){m=12;y--}return `${y}-${pad(m)}`};
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2600)};
+const okId=id=>/^[\w-]{10,}$/.test(id);
+const img=(id,w)=>`https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${w}`;
+const READY=/^https:\/\/script\.google(usercontent)?\.com\//.test(API);
+
+const S={journals:[],agg:{},tally:{},winners:{},settings:{w:{j:60,v:25,l:15},target:8,voteOpen:true},now:"",loaded:false,err:""};
+let me=ls.get("tb.me",null);
+const UI={filter:"all",fym:"",aym:"",acts:[],weather:"",files:[],busy:false,draft:ls.get("tb.draft",{}),vote:null,js:null,adm:null,wcls:""};
+
+/* ---------- 서버 ---------- */
+async function load(){
+  if(!READY)return;
+  try{const r=await fetch(API+"?action=data");const j=await r.json();if(!j.ok)throw new Error(j.msg);
+    Object.assign(S,{journals:j.journals||[],agg:j.agg||{},tally:j.tally||{},winners:j.winners||{},settings:j.settings||S.settings,now:j.now||"",loaded:true,err:""});
+  }catch(e){S.err="기록을 불러오지 못했어요. 인터넷 연결을 확인해 주세요."}
+  if(!UI.aym)UI.aym=curYM();
+  render();
+}
+async function post(action,o={}){
+  const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action,...o})});
+  const j=await r.json();if(!j.ok)throw new Error(j.msg||"처리하지 못했어요");return j;
+}
+
+/* ---------- 계산 ---------- */
+function W(){const w=S.settings.w||{};return{j:+w.j||0,v:+w.v||0,l:+w.l||0,target:+S.settings.target||8}}
+const countYM=(ym,k)=>S.journals.filter(j=>j.ym===ym&&j.cls===k).length;
+function calc(ym){
+  const w=W(),sum=(w.j+w.v+w.l)||1;
+  const rows=CLASSES.map(([k])=>{const a=S.agg[ym]?.[k]||{},online=+a.v||0,manual=+(S.tally[ym]?.[k]||0),n=countYM(ym,k);
+    return{k,judge:a.ja==null?null:+a.ja,nj:+a.jn||0,votes:online+manual,online,manual,n,log:Math.min(n/w.target,1)*100}});
+  const maxV=Math.max(0,...rows.map(r=>r.votes));
+  rows.forEach(r=>{r.vote=maxV?r.votes/maxV*100:0;r.total=(w.j*(r.judge??0)+w.v*r.vote+w.l*r.log)/sum});
+  return rows.sort((a,b)=>b.total-a.total);
+}
+
+/* ---------- 그림 ---------- */
+function heroSVG(ym){
+  const W0=900,H0=430;let s=`<svg viewBox="0 0 ${W0} ${H0}" role="img" aria-label="학급별 텃밭 구획, 이번 달 일지 수만큼 새싹이 자랍니다">
+  <defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient>
+  <linearGradient id="sl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--soil2)"/><stop offset="1" stop-color="var(--soil)"/></linearGradient>
+  <g id="lf"><path d="M0 0 C-2 -10 -2 -18 0 -26" stroke="var(--leaf2)" stroke-width="3" fill="none"/><path d="M0 -14 C-14 -18 -18 -30 -14 -34 C-6 -30 -2 -22 0 -14Z" fill="var(--leaf)"/><path d="M0 -20 C12 -24 18 -36 14 -40 C6 -36 2 -28 0 -20Z" fill="var(--leaf2)"/></g>
+  <g id="sd"><circle r="3" fill="var(--soil2)"/></g></defs>
+  <rect width="${W0}" height="${H0}" fill="url(#sk)"/><circle cx="820" cy="58" r="30" fill="#ffd25a" opacity=".9"/>
+  <path d="M0 120 Q120 80 240 118 T480 112 T720 116 T900 104 V${H0} H0Z" fill="var(--leaf)" opacity=".35"/>
+  <rect y="128" width="${W0}" height="${H0-128}" fill="light-dark(#9bc46b,#2d4a24)"/>`;
+  const cw=270,ch=118,gx=30,x0=(W0-3*cw-2*gx)/2,y0=150;
+  CLASSES.forEach(([k,name])=>{
+    const col=+k[0]-1,row=k.endsWith("매")?0:1,x=x0+col*(cw+gx),y=y0+row*(ch+52),n=countYM(ym,k),sp=Math.min(n,12);
+    s+=`<g class="plot" data-k="${k}" tabindex="0" role="button" aria-label="${name} 텃밭, 이번 달 일지 ${n}개">
+    <rect x="${x+4}" y="${y+8}" width="${cw}" height="${ch}" rx="14" fill="rgba(0,0,0,.22)"/>
+    <rect class="soilt" x="${x}" y="${y}" width="${cw}" height="${ch}" rx="14" fill="url(#sl)"/>`;
+    for(let r=0;r<3;r++)s+=`<path d="M${x+14} ${y+34+r*34} H${x+cw-14}" stroke="rgba(0,0,0,.18)" stroke-width="10" stroke-linecap="round"/>`;
+    for(let j=0;j<12;j++){const r=j%3,c=Math.floor(j/3),px=x+42+c*56+(r%2)*18,py=y+34+r*34;
+      s+=j<sp?`<use href="#lf" x="${px}" y="${py}" class="sprout" style="animation-delay:${j*40}ms"/>`:`<use href="#sd" x="${px}" y="${py}"/>`}
+    s+=`<rect x="${x+cw-124}" y="${y-30}" width="120" height="42" rx="9" fill="light-dark(#fffaf0,#2a2019)" stroke="var(--soil2)" stroke-width="2"/>
+    <text x="${x+cw-64}" y="${y}" text-anchor="middle" font-family="Jua" font-size="28" fill="var(--ink)">${esc(k)}</text>
+    <rect x="${x+8}" y="${y-30}" width="${n>9?92:78}" height="40" rx="20" fill="var(--acc)"/>
+    <text x="${x+8+(n>9?46:39)}" y="${y-2}" text-anchor="middle" font-family="Jua" font-size="25" fill="#fff">${n}개</text></g>`;
+  });
+  s+=`</svg>`;
+  return s.replace(/<[^>]+>/g,tag=>{const st=[];tag=tag.replace(/\s(fill|stroke|stop-color)="((?:var|light-dark)\([^"]*\))"/g,(m,a,v)=>{st.push(a+":"+v);return""});return st.length?tag.replace(/^<([\w-]+)/,`<$1 style="${st.join(";")}"`):tag});
+}
+
+/* ---------- 화면 ---------- */
+function note(){
+  if(!READY)return `<div class="note"><b>설치가 아직 끝나지 않았어요.</b> index.html 맨 아래의 <code>API</code> 자리에 Apps Script 웹 앱 주소를 넣어 주세요. 그 전에도 ‘가꾸기 요령’은 볼 수 있어요.</div>`;
+  if(S.err)return `<div class="note">${esc(S.err)}</div>`;
+  if(!S.loaded)return `<div class="note">텃밭 기록을 불러오는 중…</div>`;
+  return "";
+}
+function entryHTML(j){
+  const ph=(j.photos||[]).filter(okId).slice(0,4);
+  const mine=me&&(me.type==="admin"||(me.type==="class"&&me.cls===j.cls));
+  return `<article class="entry">${ph.length?`<div class="ph">${ph.map(p=>`<img loading="lazy" referrerpolicy="no-referrer" src="${img(p,800)}" data-big="${img(p,2000)}" alt="${esc(CN[j.cls])} 텃밭 사진" data-zoom>`).join("")}</div>`:""}
+  <div class="bd"><div class="hd"><span class="badge">${esc(CN[j.cls]||j.cls)}</span><span class="small mute">${esc(j.date)} ${j.weather?`· ${esc(j.weather)}`:""}${j.temp?` ${esc(j.temp)}℃`:""}</span>${mine?`<button class="del" data-del="${esc(j.id)}">삭제</button>`:""}</div>
+  ${j.crop?`<h3>${esc(j.crop)}</h3>`:""}
+  ${(j.acts||[]).length?`<div class="chips">${j.acts.map(a=>`<span class="badge l">${esc(a)}</span>`).join("")}</div>`:""}
+  ${j.text?`<p>${esc(j.text)}</p>`:""}${j.next?`<p class="small"><b>다음에 할 일</b> ${esc(j.next)}</p>`:""}
+  ${j.writer?`<p class="small mute">기록: ${esc(j.writer)}</p>`:""}</div></article>`;
+}
+function vHome(){
+  const ym=curYM(),m=+ym.slice(5),M=MONTHS[m],rows=calc(ym),win=S.winners[prevYM(ym)]||S.winners[ym],w=W();
+  const next=TERMS.filter(t=>+t[1].split(".")[0]===m);
+  return `${note()}
+  <section class="card hero">${heroSVG(ym)}<p class="small mute" style="margin:6px 8px 0">${ymLabel(ym)} · 구획을 누르면 그 학급의 일지를 볼 수 있어요. 일지를 쓸 때마다 새싹이 하나씩 돋아납니다.</p></section>
+  ${win?`<section class="trophy"><div style="font-size:42px" aria-hidden="true">🏆</div><div><div class="small">${ymLabel(win.ym)} 이달의 텃밭</div><div class="big">${esc(CN[win.cls]||win.cls)}</div><div class="small">총점 ${(+win.total).toFixed(1)}점</div></div></section>`:""}
+  <div class="g2">
+    <section class="card"><h2>${m}월 텃밭 할 일 <span class="badge" style="background:${M.c}">${M.s}</span>${M.w?`<span class="badge" style="background:var(--warn)">${M.w} 주의</span>`:""}</h2>
+      <ul class="todo">${M.t.map(t=>`<li><span aria-hidden="true">🌱</span><span>${esc(t)}</span></li>`).join("")}</ul>
+      ${next.length?`<p class="small mute" style="margin:12px 0 0">이달의 절기 · ${next.map(t=>`<b>${t[0]}</b>(${t[1]}) ${t[2]}`).join(" · ")}</p>`:""}</section>
+    <section class="card"><h2>${m}월 이달의 텃밭 현황</h2><div class="rank">${rows.map((r,i)=>`<div class="rk"><span class="num">${i+1}</span><div><div>${CN[r.k]} <span class="small mute">일지 ${r.n} · 투표 ${r.votes}</span></div><div class="bar"><i style="width:${r.total.toFixed(1)}%"></i></div></div><span class="v">${r.total.toFixed(0)}</span></div>`).join("")}</div>
+      <p class="small mute" style="margin:10px 0 0">심사 ${w.j}% · 학생 투표 ${w.v}% · 일지 성실도 ${w.l}%</p></section>
+  </div>
+  <section class="card"><h2>최근 텃밭일지</h2>${S.journals.length?`<div class="feed">${S.journals.slice(0,4).map(entryHTML).join("")}</div>`:`<div class="empty">아직 올라온 일지가 없어요.</div>`}
+  <p style="margin:12px 0 0"><a class="btn" href="#write" style="display:inline-block;text-decoration:none">일지 쓰기</a></p></section>`;
+}
+function vJournal(){
+  const yms=[...new Set(S.journals.map(j=>j.ym))].sort().reverse();
+  let L=S.journals;if(UI.filter!=="all")L=L.filter(j=>j.cls===UI.filter);if(UI.fym)L=L.filter(j=>j.ym===UI.fym);
+  return `${note()}<section class="card"><h2>텃밭일지 모아보기</h2>
+  <div class="chips"><button class="chip" data-f="all" aria-pressed="${UI.filter==="all"}">전체</button>${CLASSES.map(([k,n])=>`<button class="chip" data-f="${k}" aria-pressed="${UI.filter===k}">${n}</button>`).join("")}</div>
+  <label for="fym">월</label><select id="fym"><option value="">전체 기간</option>${yms.map(y=>`<option value="${y}" ${UI.fym===y?"selected":""}>${ymLabel(y)}</option>`).join("")}</select>
+  <p class="small mute" style="margin:10px 0 0">${L.length}개의 기록</p></section>
+  ${L.length?`<div class="feed">${L.map(entryHTML).join("")}</div>`:`<div class="empty">조건에 맞는 일지가 없어요.</div>`}`;
+}
+function vWrite(){
+  if(!me||(me.type!=="class"&&me.type!=="admin"))return `${note()}<section class="card"><h2>일지 쓰기</h2><p>일지는 <b>학급 코드</b>를 넣은 기기에서만 쓸 수 있어요. 읽기는 누구나 할 수 있어요.</p><button class="btn" data-open>학급 코드 입력</button></section>`;
+  const d=UI.draft,cls=me.type==="class"?me.cls:UI.wcls;
+  return `${note()}<section class="card"><h2>오늘의 텃밭일지</h2>
+  <form id="wf" autocomplete="off">
+  ${me.type==="class"?`<p style="margin:0"><span class="badge">${esc(CN[cls])}</span> <span class="small mute">학급 코드로 기록합니다</span></p>`:`<label>학급</label><div class="chips" id="wcls">${CLASSES.map(([k,n])=>`<button type="button" class="chip" data-c="${k}" aria-pressed="${cls===k}">${n}</button>`).join("")}</div>`}
+  <div class="g3"><div><label for="wdate">날짜</label><input type="date" id="wdate" value="${esc(d.date||today())}"></div>
+  <div><label for="wtemp">기온(℃)</label><input id="wtemp" inputmode="decimal" placeholder="예: 12" value="${esc(d.temp||"")}"></div>
+  <div><label for="wwriter">기록한 모둠</label><input id="wwriter" placeholder="예: 3모둠" value="${esc(d.writer||"")}"></div></div>
+  <label>날씨</label><div class="chips" id="wwe">${WEATHER.map(w=>`<button type="button" class="chip" data-w="${w}" aria-pressed="${UI.weather===w}">${w}</button>`).join("")}</div>
+  <label for="wcrop">돌본 작물</label><input id="wcrop" placeholder="예: 상추, 방울토마토" value="${esc(d.crop||"")}">
+  <label>오늘 한 일</label><div class="chips" id="wacts">${ACTS.map(a=>`<button type="button" class="chip" data-a="${a}" aria-pressed="${UI.acts.includes(a)}">${a}</button>`).join("")}</div>
+  <label for="wtext">관찰 기록 — 잎·줄기·열매의 변화, 느낀 점</label><textarea id="wtext" placeholder="예: 상추 잎이 손바닥만큼 자랐다. 가장자리에 구멍이 있어 벌레가 있는지 살펴보았다.">${esc(d.text||"")}</textarea>
+  <label for="wnext">다음에 할 일</label><input id="wnext" placeholder="예: 다음 주 솎아주기" value="${esc(d.next||"")}">
+  <label for="wph">사진 (최대 4장)</label><input type="file" id="wph" accept="image/*" multiple>
+  <div class="prev" id="prev"></div>
+  <p class="small mute">누구나 볼 수 있는 기록이에요. 학생 얼굴이 크게 나온 사진과 실명은 피해 주세요.</p>
+  <p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="wsave" ${READY?"":"disabled"}>일지 올리기</button><span class="small mute" id="wmsg" style="align-self:center"></span></p>
+  </form></section>
+  <section class="card"><h3>잘 쓴 텃밭일지는</h3><ul class="small" style="margin:0;padding-left:18px"><li>날짜·날씨·기온을 꼭 적어요 — 작물 변화의 이유를 찾는 단서예요.</li><li>“잘 자랐다” 대신 크기·색·개수처럼 <b>관찰한 사실</b>을 써요.</li><li>같은 자리에서 같은 각도로 사진을 찍으면 성장이 한눈에 보여요.</li><li>다음에 할 일을 적어 두면 다음 모둠이 이어서 관리할 수 있어요.</li></ul></section>`;
+}
+function vAward(){
+  const ym=UI.aym||curYM(),rows=calc(ym),w=W(),cur=ym===curYM(),yms=[curYM(),prevYM(curYM()),prevYM(prevYM(curYM()))];
+  const hall=Object.values(S.winners).sort((a,b)=>b.ym.localeCompare(a.ym)),V=UI.vote;
+  let judge="";
+  if(me?.type==="judge"){
+    const editable=ym===curYM()||ym===prevYM(curYM());
+    if(!UI.js||UI.js.ym!==ym){loadJudge(ym);judge=`<p class="mute">평가표를 불러오는 중…</p>`}
+    else judge=`<p class="small mute" style="margin-top:0">${esc(me.name)} 심사위원님, ${ymLabel(ym)} 각 학급을 항목별 1~5점으로 평가해 주세요.${editable?"":" (지난 평가는 고칠 수 없어요)"}</p>
+    <div class="rubric">${CLASSES.map(([k,n])=>`<div class="rb"><h3>${n} <span class="small mute">일지 ${countYM(ym,k)}건</span></h3>${CRIT.map(([c,cn,cd])=>`<div class="ln"><span title="${cd}">${cn}</span><div class="pts">${[1,2,3,4,5].map(p=>`<button data-sc="${k}|${c}|${p}" aria-pressed="${+(UI.js.v[k]?.[c])===p}" ${editable?"":"disabled"}>${p}</button>`).join("")}</div></div>`).join("")}</div>`).join("")}</div>
+    ${editable?`<p style="margin:14px 0 0"><button class="btn" id="scsave">평가 저장</button></p>`:""}
+    <details style="margin-top:10px"><summary class="small">평가 기준 자세히</summary><ul class="small">${CRIT.map(([,a,b])=>`<li><b>${a}</b> — ${b}</li>`).join("")}</ul></details>`;
+  }else judge=`<p class="small mute" style="margin-top:0">교장·교감 선생님, 학부모·지역 농업인 등 관리자가 발급한 <b>심사위원 코드</b>가 있는 분만 평가할 수 있어요.</p><button class="btn sec" data-open>심사위원 코드 입력</button>`;
+  return `${note()}<section class="card"><h2>이달의 텃밭</h2>
+  <label for="aym">심사 월</label><select id="aym">${yms.map(y=>`<option value="${y}" ${y===ym?"selected":""}>${ymLabel(y)}</option>`).join("")}</select>
+  <div class="scroll" style="margin-top:12px"><table><thead><tr><th>순위</th><th>학급</th><th class="r">심사 ${w.j}%</th><th class="r">투표 ${w.v}%</th><th class="r">일지 ${w.l}%</th><th class="r">총점</th></tr></thead>
+  <tbody>${rows.map((r,i)=>`<tr><td class="num">${i+1}</td><td style="white-space:nowrap">${CN[r.k]}</td><td class="r">${r.judge==null?"—":r.judge.toFixed(1)}<span class="small mute sub"> (${r.nj}명)</span></td><td class="r">${r.vote.toFixed(1)}<span class="small mute sub"> (${r.votes}표)</span></td><td class="r">${r.log.toFixed(1)}<span class="small mute sub"> (${r.n}건)</span></td><td class="r num">${r.total.toFixed(1)}</td></tr>`).join("")}</tbody></table></div>
+  <p class="small mute" style="margin:10px 0 0">심사 = 심사위원 평균(4개 항목 × 5점 → 100점 환산) · 투표 = 최다 득표 학급을 100점으로 환산 · 일지 = 그달 ${w.target}건 이상이면 만점</p>
+  ${S.winners[ym]?`<p style="margin:10px 0 0"><span class="badge">확정</span> ${ymLabel(ym)} 이달의 텃밭은 <b>${esc(CN[S.winners[ym].cls])}</b>입니다.</p>`:""}</section>
+
+  <section class="card" id="voteCard"><h2>학생 투표 <span class="small mute">${ymLabel(curYM())}</span></h2>
+  ${!S.settings.voteOpen?`<p class="mute">지금은 투표 기간이 아니에요.</p>`
+  :!V?`<p class="small mute" style="margin-top:0">받은 투표 쪽지의 코드를 넣으세요. 한 코드로 한 달에 한 번, 우리 반이 아닌 텃밭에 투표할 수 있어요. 이달 안에는 바꿀 수 있어요.</p>
+   <div style="display:flex;gap:8px;max-width:360px"><input id="vcode" class="code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="투표 코드"><button class="btn" id="vcheck">확인</button></div>`
+  :`<p style="margin-top:0"><span class="badge">${esc(CN[V.cls])}</span> 학생의 투표 코드예요. 가장 잘 가꾼 텃밭을 골라 주세요.</p>
+   <div class="chips">${CLASSES.map(([k,n])=>`<button class="chip" data-vt="${k}" aria-pressed="${V.current===k}" ${k===V.cls?"disabled style='opacity:.4'":""}>${n}</button>`).join("")}</div>
+   <p class="small" style="margin:10px 0 0">${V.current?`이번 달 <b>${CN[V.current]}</b>에 투표했어요. 다른 반을 누르면 바뀝니다.`:"아직 투표하지 않았어요."}</p>
+   <p style="margin:10px 0 0"><button class="btn ghost" id="vdone">끝내기</button></p>`}
+  </section>
+  <section class="card"><h2>심사위원 평가</h2>${judge}</section>
+  ${hall.length?`<section class="card"><h2>명예의 전당</h2><ul class="todo">${hall.map(h=>`<li><b>${ymLabel(h.ym)}</b><span>${esc(CN[h.cls]||h.cls)} · ${(+h.total).toFixed(1)}점</span></li>`).join("")}</ul></section>`:""}`;
+}
+function vAdmin(){
+  if(me?.type!=="admin")return `<div class="empty">관리자 코드로 들어온 기기에서만 볼 수 있어요.</div>`;
+  if(!UI.adm){loadAdmin();return `<div class="note">관리 정보를 불러오는 중…</div>`}
+  const w=W(),ym=UI.aym||curYM(),t=S.tally[ym]||{},top=calc(ym)[0],A=UI.adm;
+  const vc={};A.voteCodes.forEach(v=>vc[v.cls]=(vc[v.cls]||0)+1);
+  return `<section class="card"><h2>심사위원 코드</h2>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="jname" placeholder="이름과 소속 (예: 홍길동 학부모 위원)" style="flex:1 1 220px"><button class="btn" id="jadd">코드 발급</button></div>
+  ${A.judges.length?`<div class="scroll" style="margin-top:10px"><table><thead><tr><th>이름</th><th>코드</th><th class="r">상태</th></tr></thead><tbody>${A.judges.map(j=>`<tr><td>${esc(j.name)}</td><td class="code" style="font-size:17px;text-align:left">${esc(j.code)}</td><td class="r"><button class="btn ${j.on?"ghost":"sec"}" data-tj="${esc(j.code)}" style="font-size:15px;padding:6px 12px;min-height:36px">${j.on?"사용 중지":"다시 사용"}</button></td></tr>`).join("")}</tbody></table></div>`:`<p class="mute">발급한 심사위원 코드가 없어요.</p>`}</section>
+
+  <section class="card"><h2>점수 반영 비율</h2><div class="g3">
+  <div><label for="ww">심사위원(%)</label><input id="ww" type="number" min="0" value="${w.j}"></div>
+  <div><label for="wv">학생 투표(%)</label><input id="wv" type="number" min="0" value="${w.v}"></div>
+  <div><label for="wl">일지 성실도(%)</label><input id="wl" type="number" min="0" value="${w.l}"></div></div>
+  <label for="wt">일지 만점 기준(한 달 건수)</label><input id="wt" type="number" min="1" value="${w.target}" style="max-width:200px">
+  <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="wopen" style="width:22px;min-height:22px" ${S.settings.voteOpen?"checked":""}> 학생 투표 받기</label>
+  <p style="margin:12px 0 0"><button class="btn" id="setsave">저장</button></p></section>
+
+  <section class="card"><h2>종이 투표 집계 — ${ymLabel(ym)}</h2>
+  <p class="small mute" style="margin-top:0">종이·구글 설문으로 받은 표를 학급별로 넣으면 코드 투표에 더해 계산돼요. 월은 ‘이달의 텃밭’ 탭에서 바꿀 수 있어요.</p>
+  <div class="g3">${CLASSES.map(([k,n])=>`<div><label for="t_${k}">${n}</label><input id="t_${k}" type="number" min="0" value="${+(t[k]||0)}"></div>`).join("")}</div>
+  <p style="margin:12px 0 0"><button class="btn" id="tsave">집계 저장</button></p></section>
+
+  <section class="card"><h2>${ymLabel(ym)} 이달의 텃밭 확정</h2>
+  <p>현재 1위: <b>${CN[top.k]}</b> (${top.total.toFixed(1)}점)</p>
+  <p style="margin:0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="win">1위로 확정</button>${S.winners[ym]?`<button class="btn ghost" id="unwin">확정 취소</button>`:""}</p></section>
+
+  <section class="card"><h2>학급 코드</h2><p class="small mute" style="margin-top:0">학급 기기에서 한 번 입력하면 그 기기에 기억돼요. 코드를 바꾸려면 구글 시트 ‘학급코드’에서 고치세요.</p>
+  <div class="codes">${A.classCodes.map(c=>`<div>${esc(CN[c.cls]||c.cls)}<b>${esc(c.code)}</b></div>`).join("")}</div></section>
+
+  <section class="card"><h2>투표 코드</h2><p style="margin-top:0">${CLASSES.map(([k,n])=>`${n} ${vc[k]||0}개`).join(" · ")}</p>
+  <p style="margin:0;display:flex;gap:8px;flex-wrap:wrap"><select id="pcls" style="max-width:220px"><option value="">전체 학급</option>${CLASSES.map(([k,n])=>`<option value="${k}">${n}</option>`).join("")}</select><button class="btn" id="pprint">투표 쪽지 인쇄</button><button class="btn ghost" id="vmore">학급마다 코드 더 만들기</button></p>
+  <p class="small mute">쪽지를 나눠 줄 때 이름은 적지 마세요. 누가 어느 반에 투표했는지 남지 않아요.</p></section>`;
+}
+function vGuide(){
+  const nm=new Date().getMonth()+1;
+  const order=[3,4,5,6,7,8,9,10,11,12,1,2];
+  const steps=[
+   ["땅 정리하기",["작물 사이에 물길(고랑)을 확보해 물 빠짐을 원활하게","뿌리채소는 두둑을 높게, 잎채소는 낮게","힘 있는 땅을 만들기 위해 퇴비와 여러 흙을 섞기","멀칭은 잡초를 막고 수분을 지키지만 비닐 쓰레기 문제도 고려해 선택"]],
+   ["씨 뿌리기",["점뿌림 — 구멍마다 씨앗 몇 알 (콩·호박·옥수수)","줄뿌림 — 골을 내고 줄 따라 뿌리기 (배추·시금치·쑥갓)","흩어뿌림 — 넓게 고루 흩어 뿌리기 (상추·수수·기장)"]],
+   ["솎아주기",["싹이 나면 자랄 공간을 위해 빽빽한 싹을 뽑아 줌","해당 작물: 상추·시금치·쑥갓·배추·당근·무"]],
+   ["물 주기",["상자형 텃밭: 흙이 빨리 마르니 조금씩 자주","정원형 텃밭: 땅속 깊이 스미도록 한 번에 흠뻑","봄·가을 하루 1회 · 여름 오전·오후 2회 · 겨울 주 1회"]],
+   ["곁순따기",["원줄기와 잎 사이에서 새로 돋는 곁가지(곁순)를 제거","원줄기에 영양이 모여 수확량이 늘어남","해당 작물: 고추·가지·토마토"]],
+   ["지주 세우기",["작물이 크게 자라 바람·열매 무게로 쓰러지거나 꺾이는 것을 막음","일자식, 2~3포기식, A자형(합장식)","덩굴 식물은 높은 지주, 열매 식물은 1m 정도","해당 작물: 여주·수세미·오이·작두콩·고추·호박·가지"]],
+   ["잡초 관리",["잡초는 작물의 생육을 방해하므로 일주일에 2~3번 뽑기","뿌리째 뽑아야 다시 자라지 않음 — 어릴 때 뽑을수록 쉬움"]],
+   ["병충해 예방",["볕이 잘 들고 바람이 잘 통하는 곳에서 키우기","작물 간격을 충분히, 마른 잎·병든 잎은 바로 따내기","화학비료·농약 대신 친환경농법 실천"]]];
+  return `<section class="card"><h2>텃밭 달력 <span class="badge">4월~11월 작물 재배 최적기</span></h2>
+  <div class="cal">${order.map(m=>{const M=MONTHS[m];return `<div class="mo ${m===nm?"now":""}" style="--c:${M.c}"><b>${m}월</b> <span class="small mute">${M.s}</span>${M.w?`<small>${M.w} 주의</small>`:""}<ul class="small" style="margin:6px 0 0;padding-left:16px">${M.t.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`}).join("")}</div></section>
+  <section class="card"><h2>언제 심고 언제 거둘까</h2><ul class="todo">
+  <li><b>봄 파종</b><span>여름 수확 — 오이, 토마토, 호박, 고추, 가지, 파, 부추, 깨</span></li>
+  <li><b>감자</b><span>3월 중순에 심어 6월 말~7월 초 수확</span></li>
+  <li><b>고구마</b><span>5월 중순 줄기 심기, 10월 수확</span></li>
+  <li><b>9월 파종</b><span>가을·겨울 수확 — 배추, 상추, 무, 당근</span></li>
+  <li><b>가을 심기</b><span>봄 수확 — 완두콩, 시금치, 겨울초</span></li></ul></section>
+  <div class="g2"><section class="card"><h2>학교에서 기르기 쉬운 작물</h2><table><tbody>
+  <tr><th>열매채소</th><td>고추, 토마토, 가지</td></tr><tr><th>뿌리채소</th><td>감자, 고구마, 무</td></tr><tr><th>잎채소</th><td>배추, 상추, 부추</td></tr><tr><th>덩굴작물</th><td>오이, 호박, 수세미</td></tr></tbody></table>
+  <h3 style="margin-top:14px">난이도로 고르기</h3><ul class="todo"><li><span class="badge l">하</span><span>토마토, 고추, 배추, 오이, 호박</span></li><li><span class="badge">중</span><span>파, 감자, 당근, 땅콩, 가지</span></li><li><span class="badge" style="background:var(--warn)">상</span><span>시금치, 부추, 고구마, 옥수수</span></li></ul></section>
+  <section class="card"><h2>시작하기 전에</h2><h3>텃밭의 목표 세우기</h3><ul class="small" style="padding-left:18px;margin:0 0 10px"><li>학생 주도로 건강한 먹거리 생산</li><li>작물의 성장을 관찰하며 자연을 이해</li><li>수확을 나누며 지역과 더불어 사는 경험</li></ul>
+  <h3>학교 환경 고려하기</h3><p class="small" style="margin:0 0 10px">학교 사정에 따라 정원형·상자형·포대형 등으로 정하고, 햇빛과 물 공급이 원활한지 확인해요.</p>
+  <h3>모종 고르기</h3><ul class="small" style="padding-left:18px;margin:0 0 10px"><li>잎이 두껍고 키가 작으며 줄기가 굵고 튼튼한 것</li><li>뿌리가 많고 굵고 선명한 것</li><li>인터넷보다 종묘상에서 직접 보고 고르기</li></ul>
+  <h3>모종 심기</h3><p class="small" style="margin:0">흙이 모종 위로 올라오도록 얕게 심어요. 깊게 심으면 흙에서 오는 병에 걸리기 쉬워요.</p></section></div>
+  <section class="card"><h2>텃밭 가꾸기 8단계</h2><div class="steps">${steps.map((s,i)=>`<div class="step"><h3><span class="n">${i+1}</span>${s[0]}</h3><ul class="small">${s[1].map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("")}</div></section>
+  <section class="card"><h2>농기구</h2><p style="margin:0">호미 · 삽 · 괭이 · 전지가위 · 쇠스랑 · 물뿌리개 · 장화 · 장갑</p></section>
+  <section class="card"><h2>24절기와 텃밭 농사 <span class="small mute">양력 기준</span></h2><div class="scroll"><table class="stack"><thead><tr><th>절기</th><th>날짜</th><th>뜻</th></tr></thead><tbody>${TERMS.map(t=>`<tr${+t[1].split(".")[0]===nm?' style="background:var(--bg)"':""}><td><b>${t[0]}</b></td><td>${t[1]}</td><td>${t[2]}</td></tr>`).join("")}</tbody></table></div>
+  <p class="small mute">24절기는 농사짓기의 기준이 되지만 지역에 따라 날짜가 조금씩 다를 수 있어요. 출처: 경상남도교육청 텃밭교육학교 포스터</p></section>`;
+}
+
+/* ---------- 라우팅·렌더 ---------- */
+const ROUTES={home:vHome,journal:vJournal,write:vWrite,award:vAward,guide:vGuide,admin:vAdmin};
+const route=()=>{const h=location.hash.slice(1);return ROUTES[h]?h:"home"};
+function render(){
+  if(UI.busy)return;
+  const r=route(),ae=document.activeElement?.id;
+  document.querySelectorAll(".tab").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+r?"page":"false"));
+  $("#adminTab").hidden=me?.type!=="admin";
+  $("#who").textContent=!me?"둘러보는 중":me.type==="class"?CN[me.cls]+" 기록 기기":me.type==="judge"?"심사위원 "+me.name:"관리자";
+  $("#codeBtn").textContent=me?"코드 해제":"코드 입력";
+  const sig=`${me?.type}|${me?.cls}|${S.loaded}`;
+  if(r==="write"&&$("#wf")&&UI.wsig===sig)return;
+  UI.wsig=sig;
+  const keep={};document.querySelectorAll("#view input[id]:not([type=file]):not([type=checkbox]),#view textarea[id]").forEach(i=>{if(i.value!==i.defaultValue)keep[i.id]=i.value});
+  $("#view").innerHTML=ROUTES[r]();
+  for(const id in keep){const i=document.getElementById(id);if(i)i.value=keep[id]}
+  if(r==="write")bindWrite();
+  if(ae&&$("#"+ae))$("#"+ae).focus();
+}
+window.addEventListener("hashchange",()=>{$("#view").innerHTML="";render();scrollTo(0,0)});
+
+/* ---------- 코드 입력 ---------- */
+const openDlg=()=>{$("#dlgMsg").textContent="";$("#dlgIn").value="";$("#dlg").classList.add("on");setTimeout(()=>$("#dlgIn").focus(),30)};
+const closeDlg=()=>$("#dlg").classList.remove("on");
+$("#codeBtn").addEventListener("click",()=>{if(me){me=null;ls.set("tb.me",null);UI.js=null;UI.adm=null;toast("코드를 해제했어요");render()}else openDlg()});
+$("#dlgX").addEventListener("click",closeDlg);
+$("#dlgF").addEventListener("submit",async e=>{e.preventDefault();
+  const code=$("#dlgIn").value.trim().toUpperCase();if(!code)return;
+  if(!READY){$("#dlgMsg").textContent="아직 서버 주소가 설정되지 않았어요";return}
+  $("#dlgOk").disabled=true;$("#dlgMsg").textContent="확인 중…";
+  try{const r=await post("check",{code});
+    if(r.type==="vote"){UI.vote={code,cls:r.cls,current:r.current};closeDlg();location.hash="award";render();setTimeout(()=>$("#voteCard")?.scrollIntoView({behavior:"smooth"}),60)}
+    else{me={type:r.type,code,cls:r.cls,name:r.name};ls.set("tb.me",me);UI.js=null;UI.adm=null;closeDlg();toast(r.type==="class"?`${CN[r.cls]} 기기로 등록했어요`:r.type==="judge"?`${r.name} 심사위원님, 환영해요`:"관리자로 들어왔어요");
+      location.hash=r.type==="class"?"write":r.type==="judge"?"award":"admin";render()}
+  }catch(err){$("#dlgMsg").textContent=err.message||"확인하지 못했어요"}
+  $("#dlgOk").disabled=false;
+});
+
+/* ---------- 이벤트 ---------- */
+async function act(fn,ok,after){try{await fn();if(ok)toast(ok);if(after)after();await load()}catch(err){toast(err.message||"처리하지 못했어요")}}
+async function loadJudge(ym){if(UI.jl)return;UI.jl=1;try{const r=await post("judgeData",{code:me.code,ym});UI.js={ym,v:r.scores||{}}}catch(e){toast(e.message);if(/코드/.test(e.message)){me=null;ls.set("tb.me",null)}UI.js={ym,v:{}}}UI.jl=0;render()}
+async function loadAdmin(){if(UI.al)return;UI.al=1;try{UI.adm=await post("adminData",{code:me.code})}catch(e){toast(e.message);me=null;ls.set("tb.me",null)}UI.al=0;render()}
+$("#view").addEventListener("click",async e=>{
+  const t=e.target.closest("button,img[data-zoom],.plot");if(!t)return;
+  if(t.matches("img[data-zoom]")){$("#ovImg").src=t.dataset.big;$("#ov").classList.add("on");return}
+  if(t.classList.contains("plot")){UI.filter=t.dataset.k;UI.fym=curYM();location.hash="journal";return}
+  const d=t.dataset;
+  if("open" in d)openDlg();
+  else if(d.f){UI.filter=d.f;render()}
+  else if(d.del){if(!d.sure){t.dataset.sure=1;t.textContent="한 번 더 눌러 삭제";return}t.disabled=true;await act(()=>post("deleteJournal",{code:me.code,id:d.del}),"삭제했어요")}
+  else if(t.id==="vcheck"){const code=$("#vcode").value.trim().toUpperCase();if(!code)return;t.disabled=true;
+    try{const r=await post("check",{code});if(r.type!=="vote")throw new Error("투표 코드가 아니에요");UI.vote={code,cls:r.cls,current:r.current};render()}catch(err){toast(err.message);t.disabled=false}}
+  else if(d.vt){const V=UI.vote;t.disabled=true;await act(()=>post("vote",{code:V.code,to:d.vt}).then(r=>V.current=r.current),`${CN[d.vt]}에 투표했어요`)}
+  else if(t.id==="vdone"){UI.vote=null;render();toast("투표해 줘서 고마워요!")}
+  else if(d.sc){const[k,c,p]=d.sc.split("|");(UI.js.v[k]??={})[c]=+p;t.parentElement.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b===t))}
+  else if(t.id==="scsave"){const miss=CLASSES.filter(([k])=>!CRIT.every(([c])=>+UI.js.v[k]?.[c]>0)).map(x=>x[1]);t.disabled=true;
+    await act(()=>post("score",{code:me.code,ym:UI.js.ym,scores:UI.js.v}),miss.length?`저장했어요 · 아직 다 채우지 않은 학급: ${miss.join(", ")}`:"평가를 저장했어요")}
+  else if(t.id==="jadd"){const n=$("#jname").value.trim();if(!n){toast("이름과 소속을 적어 주세요");return}t.disabled=true;
+    await act(()=>post("addJudge",{code:me.code,name:n}).then(r=>toast(`코드 ${r.code} 발급`)),"",()=>{UI.adm=null;$("#jname").value=""})}
+  else if(d.tj){await act(()=>post("toggleJudge",{code:me.code,target:d.tj}),"바꿨어요",()=>UI.adm=null)}
+  else if(t.id==="setsave"){const w={j:+$("#ww").value||0,v:+$("#wv").value||0,l:+$("#wl").value||0};if(w.j+w.v+w.l<=0){toast("비율 합이 0보다 커야 해요");return}
+    await act(()=>post("saveSettings",{code:me.code,w,target:Math.max(1,+$("#wt").value||8),voteOpen:$("#wopen").checked}),"저장했어요")}
+  else if(t.id==="tsave"){const counts={};CLASSES.forEach(([k])=>counts[k]=+$("#t_"+k).value||0);await act(()=>post("saveTally",{code:me.code,ym:UI.aym||curYM(),counts}),"집계를 저장했어요")}
+  else if(t.id==="win"){const r=calc(UI.aym||curYM())[0];await act(()=>post("setWinner",{code:me.code,ym:UI.aym||curYM(),cls:r.k,total:+r.total.toFixed(2)}),"확정했어요")}
+  else if(t.id==="unwin"){await act(()=>post("unsetWinner",{code:me.code,ym:UI.aym||curYM()}),"확정을 취소했어요")}
+  else if(t.id==="vmore"){if(!d.sure){t.dataset.sure=1;t.textContent="한 번 더 누르면 만들어요";return}t.disabled=true;await act(()=>post("addVoteCodes",{code:me.code}),"투표 코드를 더 만들었어요",()=>UI.adm=null)}
+  else if(t.id==="pprint")printSlips($("#pcls").value);
+});
+$("#view").addEventListener("change",e=>{
+  if(e.target.id==="fym"){UI.fym=e.target.value;render()}
+  if(e.target.id==="aym"){UI.aym=e.target.value;UI.js=null;render()}
+});
+$("#view").addEventListener("keydown",e=>{const p=e.target.closest?.(".plot");if(p&&(e.key==="Enter"||e.key===" ")){e.preventDefault();p.dispatchEvent(new MouseEvent("click",{bubbles:true}))}
+  if(e.target.id==="vcode"&&e.key==="Enter"){e.preventDefault();$("#vcheck")?.click()}});
+$("#ov").addEventListener("click",()=>$("#ov").classList.remove("on"));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("#ov").classList.remove("on");closeDlg()}});
+
+function printSlips(cls){
+  const url=location.href.split("#")[0];
+  const L=UI.adm.voteCodes.filter(v=>!cls||v.cls===cls);
+  $("#print").innerHTML=L.map(v=>`<div class="slip">신창 텃밭 투표 · ${esc(CN[v.cls]||v.cls)}<b>${esc(v.code)}</b><small>${esc(url)} → 이달의 텃밭</small></div>`).join("");
+  try{window.print()}catch(e){toast("인쇄를 열지 못했어요")}
+}
+
+/* ---------- 일지 쓰기 ---------- */
+function bindWrite(){
+  const f=$("#wf");if(!f)return;
+  f.addEventListener("input",()=>{UI.draft={date:$("#wdate").value,temp:$("#wtemp").value,writer:$("#wwriter").value,crop:$("#wcrop").value,text:$("#wtext").value,next:$("#wnext").value};ls.set("tb.draft",UI.draft)});
+  f.addEventListener("click",e=>{const b=e.target.closest("button.chip");if(!b)return;
+    if(b.dataset.c){UI.wcls=b.dataset.c;$("#wcls").querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b))}
+    if(b.dataset.w){UI.weather=UI.weather===b.dataset.w?"":b.dataset.w;$("#wwe").querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x.dataset.w===UI.weather))}
+    if(b.dataset.a){const a=b.dataset.a,i=UI.acts.indexOf(a);i<0?UI.acts.push(a):UI.acts.splice(i,1);b.setAttribute("aria-pressed",i<0)}});
+  $("#wph").addEventListener("change",e=>{UI.files=[...e.target.files].slice(0,4);if(e.target.files.length>4)toast("사진은 4장까지만 올라가요");
+    $("#prev").innerHTML="";UI.files.forEach(fl=>{const im=new Image();im.src=URL.createObjectURL(fl);im.alt="미리보기";$("#prev").append(im)})});
+  f.addEventListener("submit",async e=>{e.preventDefault();
+    const cls=me.type==="class"?me.cls:UI.wcls;if(!cls){toast("학급을 골라 주세요");return}
+    const text=$("#wtext").value.trim();if(!text&&!UI.files.length&&!UI.acts.length){toast("관찰 기록이나 사진을 남겨 주세요");return}
+    const btn=$("#wsave"),msg=$("#wmsg");btn.disabled=true;UI.busy=true;
+    try{
+      const photos=[];for(let i=0;i<UI.files.length;i++){msg.textContent=`사진 준비 중 ${i+1}/${UI.files.length}`;photos.push(await toB64(UI.files[i]))}
+      msg.textContent=photos.length?"사진과 함께 올리는 중… (조금 걸려요)":"올리는 중…";
+      await post("addJournal",{code:me.code,cls,photos,entry:{date:$("#wdate").value,weather:UI.weather,temp:$("#wtemp").value.trim(),writer:$("#wwriter").value.trim(),crop:$("#wcrop").value.trim(),acts:UI.acts.slice(),text,next:$("#wnext").value.trim()}});
+      UI.acts=[];UI.weather="";UI.files=[];UI.draft={writer:UI.draft.writer||""};ls.set("tb.draft",UI.draft);UI.busy=false;
+      toast("일지를 올렸어요 🌱");UI.filter=cls;UI.fym="";location.hash="journal";await load();
+    }catch(err){UI.busy=false;btn.disabled=false;msg.textContent=(err.message||"올리지 못했어요")+" — 다시 눌러 주세요."}
+  });
+}
+async function toB64(file){
+  const bmp=await createImageBitmap(file);const s=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+  const c=document.createElement("canvas");c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+  return c.toDataURL("image/jpeg",.8).split(",")[1];
+}
+
+/* ---------- 시작 ---------- */
+render();load();
+setInterval(()=>{if(document.visibilityState==="visible"&&!UI.busy)load()},90000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&!UI.busy)load()});
+}
+</script>
+</body>
+</html>
